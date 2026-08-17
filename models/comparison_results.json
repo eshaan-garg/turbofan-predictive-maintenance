@@ -1,0 +1,19 @@
+{
+  "xgboost": {
+    "in_sample_rmse": 9.869852003787097,
+    "in_sample_mae": 7.148187160491943,
+    "held_out_rmse": 18.59591882702988,
+    "held_out_mae": 13.58435344696045,
+    "train_time_sec": 1.2802801240000008,
+    "inference_latency_ms_per_sample": 2.2045775000015055
+  },
+  "lstm": {
+    "in_sample_rmse": 7.268232374055037,
+    "in_sample_mae": 4.8060712814331055,
+    "held_out_rmse": 19.426175170070955,
+    "held_out_mae": 14.861066818237305,
+    "inference_latency_ms_per_sample": 0.30177930999798264,
+    "train_time_sec": 112.31283361000033,
+    "device": "cpu"
+  }
+}

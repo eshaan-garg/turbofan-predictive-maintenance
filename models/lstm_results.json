@@ -1,0 +1,26 @@
+{
+  "model": "PyTorch LSTM",
+  "architecture": {
+    "seq_len": 30,
+    "hidden_size": 64,
+    "num_layers": 2,
+    "dropout": 0.2,
+    "n_features": 17,
+    "n_params": 56641
+  },
+  "training": {
+    "epochs": 30,
+    "batch_size": 256,
+    "learning_rate": 0.001,
+    "device": "cpu",
+    "train_time_sec": 112.31283361000033,
+    "n_train_sequences": 17731
+  },
+  "metrics": {
+    "in_sample_rmse": 7.268232374055037,
+    "in_sample_mae": 4.8060712814331055,
+    "held_out_rmse": 19.426175170070955,
+    "held_out_mae": 14.861066818237305,
+    "inference_latency_ms_per_sample": 0.30177930999798264
+  }
+}
