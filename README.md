@@ -134,3 +134,29 @@ exactly what was run and verified locally, but actually executing it on
 Colab's GPU (confirming the free-tier GPU is available, the upload step
 works, timing) requires you to run it there yourself — that's flagged
 explicitly in the notebook too.
+
+## API & Docker
+
+A FastAPI inference service (`api.py`) serves the XGBoost model alongside the
+Streamlit app (which is unchanged).
+
+```bash
+pip install -r requirements.txt
+uvicorn api:app --port 8000        # docs at http://localhost:8000/docs
+pytest                             # runs tests/test_api.py
+```
+
+- `GET /health` — liveness + whether the model loaded.
+- `POST /predict` — body `{"readings": [ {op_setting_1..3, sensor_2, ...}, ... ]}`:
+  the engine's chronological cycle history (last item = current cycle; send
+  20+ cycles since the model uses rolling 5/10/20-cycle features). Strictly
+  validated (missing/extra/non-numeric fields → 422). Returns `predicted_rul`,
+  the `top_drivers` (SHAP), and `warnings` when any sensor falls outside the
+  FD001 training range (±10%).
+
+Docker (uses the slimmer `requirements-api.txt`, no torch/streamlit):
+
+```bash
+docker build -t turbofan-api .
+docker run -p 8000:8000 turbofan-api
+```
