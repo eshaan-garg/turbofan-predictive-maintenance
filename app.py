@@ -30,7 +30,7 @@ def load_artifacts():
 
 st.title("✈️ Turbofan Engine Remaining Useful Life (RUL) Predictor")
 st.markdown(
-    "**Boeing Analytics Machine Learning Demo** | Predictive maintenance system"
+    "**Predictive Maintenance Demo** | Machine learning system"
     " trained on NASA C-MAPSS jet engine sensor telemetry."
 )
 
