@@ -1,0 +1,56 @@
+{
+  "bench_1proc_fp32": {
+    "processes": 1,
+    "amp": false,
+    "hardware": "Tesla T4",
+    "samples_per_sec": 4412,
+    "batch_per_process": 1024,
+    "width": 256,
+    "layers": 4,
+    "n_params": 3172097,
+    "peak_memory_mb": 2643
+  },
+  "bench_2proc_fp32": {
+    "processes": 2,
+    "amp": false,
+    "hardware": "Tesla T4",
+    "samples_per_sec": 8439,
+    "batch_per_process": 1024,
+    "width": 256,
+    "layers": 4,
+    "n_params": 3172097,
+    "peak_memory_mb": 2643
+  },
+  "bench_1proc_amp": {
+    "processes": 1,
+    "amp": true,
+    "hardware": "Tesla T4",
+    "samples_per_sec": 11132,
+    "batch_per_process": 1024,
+    "width": 256,
+    "layers": 4,
+    "n_params": 3172097,
+    "peak_memory_mb": 1644
+  },
+  "bench_2proc_amp": {
+    "processes": 2,
+    "amp": true,
+    "hardware": "Tesla T4",
+    "samples_per_sec": 21584,
+    "batch_per_process": 1024,
+    "width": 256,
+    "layers": 4,
+    "n_params": 3172097,
+    "peak_memory_mb": 1644
+  },
+  "training": {
+    "processes": 2,
+    "amp": true,
+    "hardware": "Tesla T4",
+    "epochs": 30,
+    "n_params": 799617,
+    "train_time_sec": 32.2,
+    "held_out_rmse": 18.76,
+    "held_out_mae": 13.91
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "transformer": {
+    "hardware": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+    "cpu_count": 16,
+    "clients": 128,
+    "seconds": 8,
+    "runs": 3,
+    "by_max_batch_size": {
+      "1": {
+        "requests_per_sec": 208.5,
+        "p50_ms": 568.7,
+        "p95_ms": 690.8,
+        "p99_ms": 743.9,
+        "errors": 0,
+        "avg_batch_size": 1.0
+      },
+      "8": {
+        "requests_per_sec": 849.0,
+        "p50_ms": 115.2,
+        "p95_ms": 298.8,
+        "p99_ms": 348.1,
+        "errors": 0,
+        "avg_batch_size": 8.0
+      },
+      "32": {
+        "requests_per_sec": 976.0,
+        "p50_ms": 111.5,
+        "p95_ms": 255.6,
+        "p99_ms": 271.5,
+        "errors": 0,
+        "avg_batch_size": 31.8
+      },
+      "64": {
+        "requests_per_sec": 1194.8,
+        "p50_ms": 87.9,
+        "p95_ms": 220.5,
+        "p99_ms": 226.4,
+        "errors": 0,
+        "avg_batch_size": 62.4
+      }
+    }
+  }
+}

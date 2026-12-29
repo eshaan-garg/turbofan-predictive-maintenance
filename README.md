@@ -9,6 +9,10 @@ fault mode, 100 train / 100 test engine trajectories).
   explains a single engine's prediction with SHAP.
 - `lstm_model.py` / `compare_models.py` — PyTorch LSTM baseline and
   side-by-side comparison against XGBoost (see below).
+- `train_ddp.py` — Transformer trained on 1 or 2 GPUs with PyTorch
+  DistributedDataParallel (see [Multi-GPU training](#multi-gpu-training)).
+- `serving/` — inference server that groups requests into batches, plus its
+  load test and profiler (see [Batched inference server](#batched-inference-server)).
 
 ## Setup
 
@@ -135,6 +139,72 @@ Colab's GPU (confirming the free-tier GPU is available, the upload step
 works, timing) requires you to run it there yourself — that's flagged
 explicitly in the notebook too.
 
+## Multi-GPU training
+
+`train_ddp.py` trains a small Transformer on the same data, 30-cycle windows
+and target as the LSTM. Each GPU runs its own process with a full copy of the
+model and its own share of the data. PyTorch averages the gradients across
+GPUs (over NCCL) after every backward pass, so the copies stay identical.
+
+Training speed on Kaggle, 2x Tesla T4, from `models/ddp_results.json`:
+
+| Setup | 1 GPU | 2 GPUs | Speedup | Efficiency |
+|---|---|---|---|---|
+| Full precision (fp32) | 4,412 samples/s | 8,439 samples/s | 1.91x | 96% |
+| Mixed precision (fp16) | 11,132 samples/s | 21,584 samples/s | 1.94x | 97% |
+
+Mixed precision was 2.5x faster on one GPU and cut peak memory from 2,643 MB
+to 1,644 MB. Efficiency is the 2 GPU speed divided by twice the 1 GPU speed.
+
+Accuracy on the 100 held-out test engines, lower is better:
+
+| Model | RMSE | MAE |
+|---|---|---|
+| XGBoost | **18.60** | **13.58** |
+| Transformer (2 GPUs, 30 epochs, 32 s) | 18.76 | 13.91 |
+| LSTM | 19.43 | 14.86 |
+
+How to read these:
+
+- The speed test uses a wider model (3.2M parameters, batch of 1,024 per GPU)
+  than the trained model (0.8M parameters), so the GPUs have enough work.
+- The speed test repeats one batch that is already in GPU memory. It measures
+  compute and gradient syncing, not data loading.
+- Each speed and accuracy number is a single run. The gap between XGBoost and
+  the Transformer is small and could change with a different random seed.
+
+To reproduce, import `kaggle_ddp.ipynb` into Kaggle, choose GPU T4 x2, turn on
+Internet, and run every cell.
+
+## Batched inference server
+
+Running the model once per request wastes time. `serving/batcher.py` waits up
+to 2 ms for more requests, runs them through the model together, and returns
+each caller its own answer. If too many requests are waiting, the server
+answers with a 503 instead of letting the queue grow forever.
+
+```bash
+pip install -r requirements-serving.txt
+python -m serving.server --model transformer        # http://localhost:8001/docs
+python -m serving.load_test --model transformer     # writes serving/results.json
+python -m serving.profile_model --model transformer
+```
+
+Transformer over real HTTP with 128 clients, on a 16-thread Intel laptop CPU,
+from `serving/results.json`:
+
+| Max batch size | Requests/s | p50 | p95 | p99 | Errors |
+|---|---|---|---|---|---|
+| 1 (no batching) | 208.5 | 568.7 ms | 690.8 ms | 743.9 ms | 0 |
+| 8 | 849.0 | 115.2 ms | 298.8 ms | 348.1 ms | 0 |
+| 32 | 976.0 | 111.5 ms | 255.6 ms | 271.5 ms | 0 |
+| 64 | **1,194.8** | **87.9 ms** | **220.5 ms** | **226.4 ms** | 0 |
+
+Batches of up to 64 gave 5.7x the throughput and 70% lower p99 latency. Each
+number is the median of three 8 second runs. The load test ran on the same
+laptop as the server, so they shared the CPU. Every client sends its next
+request as soon as it gets an answer, so latency here is latency at full load.
+
 ## API & Docker
 
 A FastAPI inference service (`api.py`) serves the XGBoost model alongside the
@@ -143,7 +213,7 @@ Streamlit app (which is unchanged).
 ```bash
 pip install -r requirements.txt
 uvicorn api:app --port 8000        # docs at http://localhost:8000/docs
-pytest                             # runs tests/test_api.py
+pytest                             # runs every test in tests/
 ```
 
 - `GET /health` — liveness + whether the model loaded.
